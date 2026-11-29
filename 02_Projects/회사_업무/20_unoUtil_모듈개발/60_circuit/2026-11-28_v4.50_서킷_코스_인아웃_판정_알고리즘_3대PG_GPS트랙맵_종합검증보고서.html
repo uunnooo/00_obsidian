@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>서킷 GPS 기준 코스 분할 및 코너 인/아웃 위상 종합 검증 보고서</title>
+<style>
+  :root {
+    --bg-main: #0B132B;
+    --bg-card: #141E3C;
+    --text-primary: #F8FAFC;
+    --text-secondary: #94A3B8;
+    --accent-in: #00E676;
+    --accent-out: #00B0FF;
+    --accent-apex: #FF007F;
+    --accent-gate-start: #F59E0B;
+    --accent-gate-end: #A855F7;
+    --border-color: #334155;
+  }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans KR", sans-serif;
+    background-color: var(--bg-main);
+    color: var(--text-primary);
+    line-height: 1.7;
+    margin: 0;
+    padding: 30px;
+  }
+  .container {
+    max-width: 1250px;
+    margin: 0 auto;
+    background-color: var(--bg-card);
+    padding: 40px;
+    border-radius: 12px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    border: 1px solid var(--border-color);
+  }
+  h1 {
+    color: #38BDF8;
+    border-bottom: 2px solid var(--border-color);
+    padding-bottom: 15px;
+    font-size: 26px;
+  }
+  h2 {
+    color: #60A5FA;
+    margin-top: 35px;
+    border-left: 4px solid #38BDF8;
+    padding-left: 12px;
+    font-size: 20px;
+  }
+  h3 {
+    color: #A5B4FC;
+    font-size: 17px;
+  }
+  .meta-box {
+    background-color: rgba(30, 41, 59, 0.7);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    padding: 15px 20px;
+    margin-bottom: 25px;
+    font-size: 14px;
+    color: var(--text-secondary);
+  }
+  .meta-box strong {
+    color: var(--text-primary);
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 20px 0;
+    font-size: 13.5px;
+  }
+  th, td {
+    padding: 10px 14px;
+    border: 1px solid var(--border-color);
+    text-align: center;
+  }
+  th {
+    background-color: #1E293B;
+    color: #38BDF8;
+  }
+  tr:nth-child(even) {
+    background-color: rgba(255,255,255,0.02);
+  }
+  img {
+    max-width: 100%;
+    height: auto;
+    border-radius: 8px;
+    border: 1px solid var(--border-color);
+    margin: 20px 0;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.4);
+  }
+  .badge-in {
+    background-color: rgba(0, 230, 118, 0.15);
+    color: var(--accent-in);
+    padding: 3px 8px;
+    border-radius: 4px;
+    font-weight: bold;
+    border: 1px solid var(--accent-in);
+  }
+  .badge-out {
+    background-color: rgba(0, 176, 255, 0.15);
+    color: var(--accent-out);
+    padding: 3px 8px;
+    border-radius: 4px;
+    font-weight: bold;
+    border: 1px solid var(--accent-out);
+  }
+  .badge-apex {
+    background-color: rgba(255, 0, 127, 0.15);
+    color: var(--accent-apex);
+    padding: 3px 8px;
+    border-radius: 4px;
+    font-weight: bold;
+    border: 1px solid var(--accent-apex);
+  }
+  .badge-gate-start {
+    background-color: rgba(245, 158, 11, 0.15);
+    color: var(--accent-gate-start);
+    padding: 3px 8px;
+    border-radius: 4px;
+    font-weight: bold;
+    border: 1px solid var(--accent-gate-start);
+  }
+  .badge-gate-end {
+    background-color: rgba(168, 85, 247, 0.15);
+    color: var(--accent-gate-end);
+    padding: 3px 8px;
+    border-radius: 4px;
+    font-weight: bold;
+    border: 1px solid var(--accent-gate-end);
+  }
+  code {
+    background-color: #1E293B;
+    padding: 2px 6px;
+    border-radius: 4px;
+    color: #F472B6;
+    font-size: 13px;
+  }
+  pre {
+    background-color: #0F172A;
+    padding: 15px;
+    border-radius: 8px;
+    border: 1px solid var(--border-color);
+    overflow-x: auto;
+    color: #E2E8F0;
+    font-family: Consolas, Monaco, monospace;
+    font-size: 13px;
+  }
+  .insight-box {
+    background-color: rgba(14, 165, 233, 0.08);
+    border-left: 4px solid #0EA5E9;
+    padding: 15px;
+    border-radius: 0 8px 8px 0;
+    margin: 15px 0;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>🏁 서킷 GPS 기준 코스(Section) 분할 및 코너 인/아웃(Turn-In vs Turn-Out) 위상 종합 검증 보고서</h1>
+  <div class="meta-box">
+    <strong>문서 번호:</strong> REPORT-CIRCUIT-GPS-GATED-INOUT-20261128-V2 &nbsp;|&nbsp;
+    <strong>발행 일자:</strong> 2026년 11월 29일 &nbsp;|&nbsp;
+    <strong>대상 모듈:</strong> <code>unoUtil.vehicle_test.circuit.func_phase</code>, <code>func_circuit</code><br>
+    <strong>검증 데이터:</strong> 글로벌 3대 PG(한국 테크노링, 스페인 이디아다, 독일 페어츠펠트) 실차 계측 데이터셋 (VBO)
+  </div>
+
+  <h2>1. 개요 및 2단계 하이브리드 파이프라인</h2>
+  <p>서킷 주행 분석에서 차량의 한계 핸들링 성능을 정밀 평가하기 위해서는 <strong>반드시 2단계의 체계적인 공간-시간 분할 파이프라인</strong>을 거쳐야 합니다:</p>
+  <ul>
+    <li><strong>[1단계] GPS 기준 좌표 코스 분할</strong>: GPS 위경도 궤적의 기하학적 곡률(&kappa;)을 기반으로 <span class="badge-gate-start">GPS Start Gate (코너 시작선)</span>과 <span class="badge-gate-end">GPS End Gate (코너 종료선)</span>을 명확히 정의하여 코스(Section)를 분리.</li>
+    <li><strong>[2단계] GPS Section 내부 Phase 판정</strong>: 확정된 GPS Section 내부에서 운전자 조타 입력(SWA, Ay)과 결합하여 <span class="badge-in">Turn-In (진입)</span>, <span class="badge-apex">Apex (정점)</span>, <span class="badge-out">Turn-Out (탈출)</span>을 정밀 판정.</li>
+  </ul>
+
+  <h2>2. 글로벌 3대 시험장(PG) GPS 트랙 맵 종합 비교</h2>
+  <p>3대 시험장 마스터 트랙 맵 상에 <strong>GPS 분할선(Start Gate & End Gate)</strong>과 <strong>Phase(Turn-In / Turn-Out)</strong>가 함께 표현된 비교 플롯입니다.</p>
+  <img src="./figures/phase_comparison_all_pgs.png" alt="3대 시험장 종합 비교">
+
+  <table>
+    <tr><th>시험장</th><th>국가</th><th>랩 타임</th><th>주행 거리</th><th>최고 차속</th><th>평균 차속</th><th>GPS 섹션 수</th></tr>
+    <tr><td><strong>한국 테크노링 (Technoring WHC)</strong></td><td>대한민국 (서산)</td><td>117.86 s</td><td>1594.4 m</td><td>104.5 km/h</td><td>73.8 km/h</td><td><strong>3개 섹션</strong></td></tr>
+    <tr><td><strong>스페인 이디아다 (IDIADA WHC)</strong></td><td>스페인 (산타 올리바)</td><td>110.02 s</td><td>1487.2 m</td><td>104.4 km/h</td><td>76.7 km/h</td><td><strong>3개 섹션</strong></td></tr>
+    <tr><td><strong>독일 페어츠펠트 (Pferdsfeld WHC)</strong></td><td>독일 (바트 소베른하임)</td><td>122.79 s</td><td>1817.8 m</td><td>115.9 km/h</td><td>79.4 km/h</td><td><strong>2개 섹션</strong></td></tr>
+  </table>
+
+  <h2>3. 시험장별 상세 GPS 분할선 및 코너 인/아웃 분석</h2>
+
+  <h3>3.1. 한국 테크노링 (Technoring WHC)</h3>
+  <img src="./figures/phase_map_technoring_detail.png" alt="테크노링 상세 분석">
+  <table>
+    <tr><th>섹션명</th><th>코너 ID</th><th>전유 시간</th><th>In 시간</th><th>Out 시간</th><th>GPS 섹션 거리</th><th>In 거리</th><th>Out 거리</th><th>Peak G In</th><th>Peak G Out</th><th>평균 차속</th></tr>
+    <tr><td><strong>Section_1</strong></td><td><strong>C1</strong></td><td>21.34s</td><td>15.97s</td><td>5.36s</td><td>421.2m</td><td>321.1m</td><td>100.0m</td><td><strong>1.83g</strong></td><td><strong>1.49g</strong></td><td>71.3 km/h</td></tr>
+    <tr><td><strong>Section_2</strong></td><td><strong>C2</strong></td><td>8.42s</td><td>5.39s</td><td>3.02s</td><td>145.2m</td><td>91.2m</td><td>53.8m</td><td><strong>1.27g</strong></td><td><strong>1.22g</strong></td><td>62.1 km/h</td></tr>
+    <tr><td><strong>Section_3</strong></td><td><strong>C3</strong></td><td>78.17s</td><td>56.9s</td><td>21.26s</td><td>780.9m</td><td>324.8m</td><td>455.9m</td><td><strong>1.32g</strong></td><td><strong>1.41g</strong></td><td>73.8 km/h</td></tr>
+  </table>
+
+  <h3>3.2. 스페인 이디아다 (IDIADA WHC)</h3>
+  <img src="./figures/phase_map_idiada_detail.png" alt="이디아다 상세 분석">
+  <table>
+    <tr><th>섹션명</th><th>코너 ID</th><th>전유 시간</th><th>In 시간</th><th>Out 시간</th><th>GPS 섹션 거리</th><th>In 거리</th><th>Out 거리</th><th>Peak G In</th><th>Peak G Out</th><th>평균 차속</th></tr>
+    <tr><td><strong>Section_1</strong></td><td><strong>C1</strong></td><td>25.32s</td><td>21.28s</td><td>4.03s</td><td>562.7m</td><td>498.5m</td><td>64.0m</td><td><strong>1.17g</strong></td><td><strong>1.03g</strong></td><td>80.2 km/h</td></tr>
+    <tr><td><strong>Section_2</strong></td><td><strong>C2</strong></td><td>58.56s</td><td>5.13s</td><td>53.42s</td><td>411.4m</td><td>95.5m</td><td>315.8m</td><td><strong>1.03g</strong></td><td><strong>1.10g</strong></td><td>80.0 km/h</td></tr>
+    <tr><td><strong>Section_3</strong></td><td><strong>C3</strong></td><td>14.26s</td><td>2.21s</td><td>12.04s</td><td>231.8m</td><td>27.1m</td><td>204.6m</td><td><strong>1.03g</strong></td><td><strong>1.22g</strong></td><td>58.7 km/h</td></tr>
+  </table>
+
+  <h3>3.3. 독일 페어츠펠트 (Pferdsfeld WHC)</h3>
+  <img src="./figures/phase_map_pferdsfeld_detail.png" alt="페어츠펠트 상세 분석">
+  <table>
+    <tr><th>섹션명</th><th>코너 ID</th><th>전유 시간</th><th>In 시간</th><th>Out 시간</th><th>GPS 섹션 거리</th><th>In 거리</th><th>Out 거리</th><th>Peak G In</th><th>Peak G Out</th><th>평균 차속</th></tr>
+    <tr><td><strong>Section_1</strong></td><td><strong>C1</strong></td><td>83.91s</td><td>34.19s</td><td>49.71s</td><td>864.2m</td><td>714.6m</td><td>149.4m</td><td><strong>0.97g</strong></td><td><strong>1.09g</strong></td><td>71.1 km/h</td></tr>
+    <tr><td><strong>Section_2</strong></td><td><strong>C2</strong></td><td>28.22s</td><td>11.54s</td><td>3.5s</td><td>677.3m</td><td>256.4m</td><td>67.1m</td><td><strong>1.02g</strong></td><td><strong>0.97g</strong></td><td>86.8 km/h</td></tr>
+  </table>
+
+  <h2>4. 결론 및 향후 실차 적용 로드맵</h2>
+  <div class="insight-box">
+    <ol>
+      <li><strong>GPS 기준 코스 분할선의 완벽한 가시화</strong>: <span class="badge-gate-start">GPS Start Gate</span> 및 <span class="badge-gate-end">GPS End Gate</span>가 궤적을 가로지르는 직교 선분으로 표시되어 코스의 시작/끝 경계가 한눈에 명확히 확인됩니다.</li>
+      <li><strong>2단계 하이브리드 파이프라인의 물리적 정합성</strong>: GPS 좌표로 코스를 먼저 분할한 뒤 각 Section 내부에서 Phase를 분할함으로써 직선 구간의 미세 조타 외란에 의한 오분할을 원천 차단하였습니다.</li>
+      <li><strong>정량적 인/아웃 성능 지표 통합</strong>: Section 거리 대비 In/Out 주행거리, 소요시간, 피크 횡G 지표를 정량 집계하여 사내 핸들링 평가 SSOT로 확립되었습니다.</li>
+    </ol>
+  </div>
+</div>
+</body>
+</html>
