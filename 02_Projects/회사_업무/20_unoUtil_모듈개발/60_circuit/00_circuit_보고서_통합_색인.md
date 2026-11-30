@@ -5,7 +5,7 @@ type: index
 category_main: 회사_업무
 category_sub: unoUtil
 category_detail: circuit
-date: 2026-11-25
+date: 2026-11-30
 status: 완료
 tags:
   - 회사_업무
@@ -28,6 +28,8 @@ tags:
 
 | 번호 | 보고서 명칭 | 핵심 다룸 내용 및 실증 범위 | 작성일자 | 상태 |
 | :---: | :--- | :--- | :---: | :---: |
+| **70** | [[2026-11-30_v4.52_서킷_분석기체계_정밀검증_AnSteeringDelay_시각화_혁신_및_플롯넘버링표준_종합보고서|70. 서킷 분석기 8대 체계 실측 검증, AnSteeringDelay 시각화 대시보드 전면 혁신 및 플롯 표준 넘버링 종합보고서]] | • Technoring 실측 VBO 기반 8대 분석기 산출 인자 및 알고리즘 1:1 대조 검증<br>• AnSteeringDelay 3대 시각적/물리적 모순(신호 스케일 불일치, 0ms 왜곡, 단일축 Total 겹침 결함) 원인 규명 및 전면 혁신 완결<br>• SWA/Ay/YawRate 정규화(-1~+1) 위상 지연선 직관화, Total 누적 바 차트 분해, 00_~80_ 플롯 파일명 표준 넘버링 공식 확립 | 2026-11-30 | ✅ 완료 |
+| **60** | [[2026-11-28_v4.50_서킷_코스_인아웃_판정_알고리즘_3대PG_GPS트랙맵_종합검증보고서|60. 서킷 코스 인아웃 판정 알고리즘 3대 PG GPS 트랙맵 종합검증보고서]] | • GPS 기준 코스 분할선 및 Turn-In vs Turn-Out 2단계 계층형 Phase 융합 알고리즘<br>• Technoring, IDIADA, Pferdsfeld 3대 PG 전수 실증 및 트랙 맵 시각화 완료 | 2026-11-28 | ✅ 완료 |
 | **50** | [[2026-11-24_v4.36_서킷_조종안정성_WetHD_KDE_동적구배_물리엔진_1대1_호환_및_시각화_고도화_종합보고서|50. 서킷 조종안정성 WetHD KDE 동적구배 물리 엔진 1:1 완벽 호환 및 시각화 고도화 종합보고서]] | • WetHD analysis_gradient_v2 물리 엔진 1:1 완벽 호환(`calc_dynamic_gradients`) 및 턴인 단조 증가 구간 정밀 추출<br>• 조타 및 전/후륜 슬립 구배(`VehSWA_grad`, `ReferSlipFront_grad`, `ReferSlipRear_grad`) KDE 최빈 피크 및 신뢰 대역 산출<br>• 언더스티어 구배($K_{us}$) 및 15% 포화 조향각 탐색 엔진 정합<br>• `PlotterTire` 4대 핵심 시각화 피규어(`gradient_kde`, `understeer_curve` 축 전환, `vehicle_balance` 통계 집계 음영/평균선, `friction_circle` 4대 극치점 마커 배지) 정밀 튜닝 | 2026-11-24 | ✅ 완료 |
 | **40** | [[2026-11-23_circuit_진행보고서_파이프라인안정성검증|40. circuit 모듈 파이프라인 안정성 검증 세부 진행보고서]] | • `vt_circuit` 최상위 오케스트레이터 및 하위 8대 분석기 파이프라인 무결성 검증<br>• `cKDTree` 기반 궤적 분석 시 결측치(NaN/Inf) 방어 로직 완비<br>• `normalize_circuit_time()` 내 자정 롤오버 0.001초 단위 정밀 보정으로 서킷 랩타임 오차 완전 해소 | 2026-11-23 | ✅ 완료 |
 | **30** | [[2026-11-20_v2.0_circuit_고도화_세부작업보고서|30. circuit 모듈 고도화 상세 구현 작업 보고서]] | • `circuit_enhancement_plan.md` 4대 영역 1:1 대응 구현 완결<br>• `VTCircuitProject`/`VTCircuitTire` 편의 인터페이스 10종 완비 및 순환참조 방지<br>• 5대 동역학 채널 이상치 정제(`StatsParallelDF`), 전/후륜 슬립각 구배(FSG/RSG), 랩 열화 분석 복원<br>• 시각화 엔진 신규 대시보드 6종 탑재 및 Technoring 6개 타이어 실데이터 배치 검증 통과 | 2026-11-20 | ✅ 완료 |
@@ -41,4 +43,3 @@ tags:
 - 💼 **프로젝트 마스터 MOC**: [[00_unoUtil_모듈개발_대시보드]]
 - 📖 **도메인 지식 사전**: [[circuit_사전]]
 - 🏛️ **연계 도메인 MOC**: [[00_curve_fit_보고서_통합_색인]], [[00_response_보고서_통합_색인]], [[00_mu_drop_보고서_통합_색인]]
-
