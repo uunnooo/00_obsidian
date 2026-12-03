@@ -135,7 +135,7 @@ flowchart TD
 | **`an_lap_time.py`** | `AnLapTime` | 랩 및 섹션 주행시간 집계, 최적 랩 선정 및 일관성 지수 산출 |
 | **`an_steering_delay.py`** | `AnSteeringDelay` | 영점교차 + 미분피크 결합 및 MAD 3.0 조향 응답 지연시간 산출 |
 | **`an_understeer_gradient.py`**| `AnUndersteerGradient` | 선회 횡가속도 대 조향각 선형 구배 및 Magic Formula 비선형 피팅 |
-| **`an_yaw_gain_stability.py`** | `AnYawGainStability` | 정상 선회 요레이트 게인 및 잔류 요진동 감쇄 안정성 지수 |
+| **`an_yaw_gain_stability.py`** | `AnYawGainStability` | 정상 선회 요레이트 게인, 시그모이드 핸들링 밸런스(US/OS), 이론 요오차($r_{\text{ref}}-r=-\dot{\beta}$), 4사분면 요안정성 대역폭 면적 및 2x3 통합 대시보드 |
 | **`an_grip_limit.py`** | `AnGripLimit` | 피크 횡가속도, p95 횡가속도 및 코너별 한계 그립 통계 |
 | **`an_racing_line.py`** | `AnRacingLine` | 기준선 대비 k-d Tree 직교 편차(Signed CTE) 및 주행 라인 분석 |
 
@@ -236,7 +236,7 @@ print(pjt.summary[["TestTireSet", "Datetime", "lap_time_mean", "index_lap_time_m
 | **`plot.steering_delay()`** | 2 × 2 | `[12.0, 7.5]` | 1. 원신호/1차미분 ➔ 2. 영점교차 KDE (전체 딜레이 포함) ➔ 3. 미분피크 KDE (전체 딜레이 포함) ➔ **4. [핵심] $A_y$ + Yaw 누적(Stacked) 바 차트 ({ms}ms ({pct}%), Total ms 표기)** |
 | **`plot.course_in_out()`** | 2 × 2 | `[12.0, 7.5]` | 1. 조향속도 KDE ➔ 2. 시계열 In/Out ➔ 3. GPS In/Out ➔ **4. [핵심] In/Out 피크그립 및 언더스티어 구배 비교** |
 | **`plot.understeer_curve()`** | 2 × 2 | `[12.5, 7.5]` | 1. 슬립 영점오프셋 ➔ 2. 구배 KDE ➔ 3. 4분면 거동 ➔ **4. [핵심] Pacejka MF 피팅 커브 (K_us 및 포화각도)** |
-| **`plot.yaw_dynamics()`** | 3 × 2 | `[13.0, 8.0]` | 1. SWA-Yaw ➔ 2. 게인 피팅 ➔ 3. 오차 산점도 ➔ 4. 오차 피팅 ➔ 5. 정규화 게인 ➔ **6. [핵심] 요안정성 면적/밸런스 프리뷰** |
+| **`plot.yaw_dynamics()`** | 2 × 3 | `[15.0, 9.5]` | 1. SWA vs Yaw 리사주 루프 ➔ 2. 횡G 대 요게인 및 저/고G 밸런스(구 vehicle_balance) ➔ 3. 시그모이드 선회밸런스(US/OS, 구 vehicle_balance) ➔ 4. 부호 복원 모델오차 S-커브 ($r_{\text{ref}}-r=-\dot{\beta}$) ➔ 5. 차속 정규화 요게인 피팅 ➔ **6. [핵심] 4사분면 요안정성 위상평면 ($A_y \text{ vs } r$, 2D 대역폭 면적)** |
 | **`plot.friction_circle()`** | 1 × 2 | `[12.0, 5.5]` | 1. 코너 섹션별 피크 그립 ➔ **2. [핵심] 복합 마찰원 95% 경계선(`GG_Plot`) 및 유효면적(`GG_area`)** |
 | **`plot.racing_line()`** | 1 × 2 | `[12.0, 5.5]` | 1. 주행선 궤적 편차 ➔ **2. [핵심] 거리별 Signed CTE 프로파일 및 평균/최대 궤적 오차 요약 박스** |
 
