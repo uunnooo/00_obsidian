@@ -192,55 +192,20 @@ aliases:
 | **v2.7** | 2026-09-23 | uno &<br/>Gemini | 🧹 **전사 역방향 별칭(`Standard = LEGACY`) 전수 제거 및 정방향(`LEGACY = Standard`) 일괄 정합화**<br/>🛡️ 물리 `legacy/` 9개 디렉터리 및 `convenienceFunction/` 전량 `_archive/` 영구 퇴출 (Zero Physical Legacy 달성) | ✅ 완료 |
 | **v2.6** | 2026-09-23 | uno &<br/>Gemini | 🗄️ **GetDB 실차시험 스펙 및 결과 통합 엔진 신규 구축**<br/>• `_func_connect_spec_with_req_set.py` 및 `_func_connect_vehicle_test_and_spec.py` 구현, SSL 인증서 패치 적용 | ✅ 완료 |
 | **v2.0** | 2026-09-18 | uno &<br/>Gemini | 🏎️ **unoUtil v2.0 Clean Architecture 10대 도메인 설계 전면 전환**<br/>📦 패키지 다이어트: 1GB+ 거대 계측 데이터 전량 분리 $\rightarrow$ 루트 `test_data/` 중앙 통합 (15.62MB 순수 파이썬 초경량화, 98.5% 절감)<br/>🎯 8대 표준 동사 네이밍 수립 및 `MetaPathFinder` 무중단 가상 로더 수립 | ✅ 완료 |
-| **v1.0** | 2026-09-10 | uno | 🚀 unoUtil 사내 파이썬 통합 프레임워크 개발 프로젝트 킥오프 | ✅ 완료 | ---
-
-## 🏛️ 2. Clean Architecture 12대 도메인 아키텍처
-
-> [!NOTE]- 🏗️ 아키텍처 다이어그램 및 패키지 구조 [클릭하여 펼치기]
-> ```mermaid
-> flowchart TD
->     subgraph Storage_Isolation [프로젝트 최상위 3대 기둥 분리]
->         P_CODE["🚀 unoUtil/ (순수 파이썬 프레임워크 - 초경량화)"]
->         T_DATA["⭐ test_data/ (단일 중앙 테스트 데이터 - 90% 다이어트)"]
->         ARCH["🗄️ _archive/ (과거 코드 영구 보존소 - 탐색기 열람)"]
->     end
-> 
->     subgraph Core_Domains [unoUtil 12대 핵심 도메인]
->         V["🏎️ vehicle_test/ (실차 시험 & 동역학: acc_brk / circuit)"]
->         G["🛰️ gps/ (GNSS 좌표계 투영 - gps_to_xy.py 단일화)"]
->         FR["🚀 file_reader/ (이종 계측데이터 통합 리더 + parsers/ 서브폴더)"]
->         CF["🎯 curve_fit/ (타이어 비선형 피팅 tire_curve/ SSOT)"]
->         M["📐 models/ (Pacejka MF, Bicycle Model 지배 수식 SSOT)"]
->         SP["📈 signal_process/ (fft, post_process 4대 전처리)"]
->         ST["📊 uno_statistics/ (순수 통계 & 측정불확도 uncertainty/)"]
->         GR["🎨 graphics/ (시각화 3대 서브폴더: plotters, controls, web)"]
->         UT["🛠️ utils/ (공통 유틸리티 통합 & logger/ 완성)"]
->         AI["🤖 ai/ (최적화 모델 & 피팅)"]
->         DB["🗄️ database/ (DW / PLM 연동)"]
->         SC["❄️ snow_condition/ (노면 환경 & ML 보정)"]
->     end
-> ```
-
-### 📖 unoUtil 12대 도메인 지식 사전 (Engineering Dictionaries Hub)
-
-> [!NOTE] 💡 도메인 지식 사전 (Domain Engineering Guide)
-> 각 사전 문서는 **설계 철학, 아키텍처, 데이터 파이프라인, 실전 워크플로우 템플릿, 트러블슈팅 노하우**를 완비하고 있으며, 세부 수식 및 이론은 `04_Resources` 영구 지식 노트로 연결됩니다.
-
-|          도메인           | 지식 사전 (Obsidian SSOT) | 핵심 아키텍처 및 역할                 | 연계 공학 리소스 (04_Resources)                       |                                              |                                                                                                                 |                              |                                      |                                             |            |
-| :--------------------: | :-------------------- | :--------------------------- | :--------------------------------------------- | -------------------------------------------- | --------------------------------------------------------------------------------------------------------------- | ---------------------------- | ------------------------------------ | ------------------------------------------- | ---------- |
-|  **🏎️ vehicle_test**  | [[vt_acc_brk_사전       \| 가감속/제동 사전]]<br/>[[circuit_사전 \| 서킷/핸들링 사전]]<br/>[[hydroplaning_사전              \| 수막시험 사전]]                                    | 실차 시험 공통 베이스(`BaseProject`/`BaseTire`), 가감속/제동 동역학, 서킷 랩/섹션 분할 및 조향 지연/CTE 분석, 횡수막/종수막 비선형 피팅 및 Plotly 인터랙티브 QC | [[30_실차_가감속_성능변화_분석_및_보정_시스템 \| 실차 가감속 백서]]<br/>[[24_유노유틸_파일리더_표준채널명 \| 표준 채널 명세서]]<br/>[[00_hydroplaning_보고서_통합_색인 \| 수막보고서 색인]] |
-| **❄️ snow_condition**  | [[snow_condition_사전   \| 스노우 환경 사전]]                  | 3D 노면 공간 보간, 1-Run 시공간 결합, 머신러닝 차분 환경 보정       | [[31_스노우_노면_디지털트윈_및_제동성능_보정_위키               \| 스노우 디지털트윈]]                                                                                                     |                              |                                      |                                             |            |
-|    **🎯 curve_fit**    | [[curve_fit_사전        \| 커브 피팅 사전]]                   | 3계층 메타 추정기, 에르미트 블렌딩 합성, 타이어 비선형 피팅            | [[40_비선형_회귀_메타_추정기_및_에르미트_블렌딩_아키텍처           \| 메타 추정기]]                                                                                                        |                              |                                      |                                             |            |
-|   **🚀 file_reader**   | [[file_reader_사전      \| 계측 데이터 리더 사전]]               | VBOX, VBB, Dewesoft, CSV 이기종 통합 리더 및 표준 채널 정규화 | [[24_유노유틸_파일리더_표준채널명                         \| 표준 채널 명세서]]                                                                                                     |                              |                                      |                                             |            |
-| **📶 signal_process**  | [[signal_process_사전   \| 신호처리 사전]]                    | Zero-Phase 필터, 1D 웨이블렛 디노이징, 가감속 속도 구간 분할      | [[10_Zero_Phase_필터링_및_위상지연_극복_공학             \| Zero-Phase 필터]]                                                                                                 |                              |                                      |                                             |            |
-|    **🎨 graphics**     | [[graphics_사전         \| 그래픽스 시각화 사전]]                | 비차단(Non-blocking) 고속 렌더링, 표준 테마, GUI 커서 컨트롤    | [[50_Matplotlib_시각화_무중단_개발_표준                \| 시각화 무중단 표준]]                                                                                                    |                              |                                      |                                             |            |
-|     **📐 models**      | [[models_사전           \| 공학 수식 모델 사전]]                | Pacejka MF, 2-DoF 평면 자전거 모델 순수 지배 수식 SSOT      | [[12_차량_시스템_제동성능과_마찰계수_상관관계                  \| Pacejka 수식]]                                                                                                    |                              |                                      |                                             |            |
-|   **📊 statistics**    | [[uncertainty_사전      \| 측정불확도 사전]]                   | ISO GUM 측정불확도 자동 평가 엔진, 자유도 및 파레토 분석           | [[10_측정불확도_완벽_이론_및_수학적_유도_가이드                \| 측정불확도 이론]]                                                                                                      |                              |                                      |                                             |            |
-| **🛠️ utils / logger** | [[logger_사전           \| 로거 및 유틸 사전]]                 | 싱글톤 멀티 스트림 로거(`LOGGER`), 깜빡임 없는 프로그레스 바        | [[20_엔터프라이즈_계층형_로깅_및_무중단_시각화_패턴              \| 계층형 로깅]]                                                                                                        |                              |                                      |                                             |            |
-|      **🛰️ gps**       | [[gps_사전              \| GPS 측지 좌표 사전]]               | WGS84 지구 타원체 평면 직각 데카르트(XY, m) 정밀 투영 엔진        | [[20_VBOX_계측_데이터_규격_및_GPS좌표계                 \| VBOX GPS 규격]]                                                                                                   |                              |                                      |                                             |            |
-|    **🗄️ database**    | [[database_사전         \| 사내 DB 연동 사전]]                | 사내 PLM/DW 연동, 의뢰번호 기반 타이어 스펙 자동 병합             | [[10_회사_DB_사용_매뉴얼                            \| 회사 DB 매뉴얼]]                                                                                                     |                              |                                      |                                             |            |
-|       **🤖 ai**        | [[ai_사전               \| 인공지능 최적화 사전]]                | 베이지안/그리드 목적함수 최소화(`fit_minimize`), 신경망 피팅      | [[32_서포트_벡터_머신_및_회귀(SVM_SVR)_원리와_하이퍼파라미터_가이드 \| SVR 가이드]]                                                                                                       |                              |                                      |                                             |            |
-
+| **v1.0** | 2026-09-10 | uno | 🚀 unoUtil 사내 파이썬 통합 프레임워크 개발 프로젝트 킥오프 | ✅ 완료 | ---## 🏛️ 2. Clean Architecture 12대 도메인 아키텍처> [!NOTE]- 🏗️ 아키텍처 다이어그램 및 패키지 구조 [클릭하여 펼치기]> ```mermaid> flowchart TD>     subgraph Storage_Isolation [프로젝트 최상위 3대 기둥 분리]>         P_CODE["🚀 unoUtil/ (순수 파이썬 프레임워크 - 초경량화)"]>         T_DATA["⭐ test_data/ (단일 중앙 테스트 데이터 - 90% 다이어트)"]>         ARCH["🗄️ _archive/ (과거 코드 영구 보존소 - 탐색기 열람)"]>     end> >     subgraph Core_Domains [unoUtil 12대 핵심 도메인]>         V["🏎️ vehicle_test/ (실차 시험 & 동역학: acc_brk / circuit)"]>         G["🛰️ gps/ (GNSS 좌표계 투영 - gps_to_xy.py 단일화)"]>         FR["🚀 file_reader/ (이종 계측데이터 통합 리더 + parsers/ 서브폴더)"]>         CF["🎯 curve_fit/ (타이어 비선형 피팅 tire_curve/ SSOT)"]>         M["📐 models/ (Pacejka MF, Bicycle Model 지배 수식 SSOT)"]>         SP["📈 signal_process/ (fft, post_process 4대 전처리)"]>         ST["📊 uno_statistics/ (순수 통계 & 측정불확도 uncertainty/)"]>         GR["🎨 graphics/ (시각화 3대 서브폴더: plotters, controls, web)"]>         UT["🛠️ utils/ (공통 유틸리티 통합 & logger/ 완성)"]>         AI["🤖 ai/ (최적화 모델 & 피팅)"]>         DB["🗄️ database/ (DW / PLM 연동)"]>         SC["❄️ snow_condition/ (노면 환경 & ML 보정)"]>     end> ```### 📖 unoUtil 12대 도메인 지식 사전 (Engineering Dictionaries Hub)> [!NOTE] 💡 도메인 지식 사전 (Domain Engineering Guide)> 각 사전 문서는 **설계 철학, 아키텍처, 데이터 파이프라인, 실전 워크플로우 템플릿, 트러블슈팅 노하우**를 완비하고 있으며, 세부 수식 및 이론은 `04_Resources` 영구 지식 노트로 연결됩니다.| 도메인 | 지식 사전 (Obsidian SSOT) | 핵심 아키텍처 및 역할 | 연계 공학 리소스 (04_Resources) |
+| :---: | :--- | :--- | :--- |
+| **🏎️ vehicle_test** | 가감속/제동 사전<br/>서킷/핸들링 사전<br/>수막시험 사전 | 실차 시험 공통 베이스(`BaseProject`/`BaseTire`), 가감속/제동 동역학, 서킷 랩/섹션 분할 및 조향 지연/CTE 분석, 횡수막/종수막 비선형 피팅 및 Plotly 인터랙티브 QC | [[30_실차_가감속_성능변화_분석_및_보정_시스템\|실차 가감속 백서]]<br/>[[24_유노유틸_파일리더_표준채널명\|표준 채널 명세서]]<br/>[[00_hydroplaning_보고서_통합_색인\|수막보고서 색인]] |
+| **❄️ snow_condition** | 스노우 환경 사전 | 3D 노면 공간 보간, 1-Run 시공간 결합, 머신러닝 차분 환경 보정 | [[31_스노우_노면_디지털트윈_및_제동성능_보정_위키\|스노우 디지털트윈]] |
+| **🎯 curve_fit** | 커브 피팅 사전 | 3계층 메타 추정기, 에르미트 블렌딩 합성, 타이어 비선형 피팅 | [[40_비선형_회귀_메타_추정기_및_에르미트_블렌딩_아키텍처\|메타 추정기]] |
+| **🚀 file_reader** | 계측 데이터 리더 사전 | VBOX, VBB, Dewesoft, CSV 이기종 통합 리더 및 표준 채널 정규화 | [[24_유노유틸_파일리더_표준채널명\|표준 채널 명세서]] |
+| **📶 signal_process** | 신호처리 사전 | Zero-Phase 필터, 1D 웨이블렛 디노이징, 가감속 속도 구간 분할 | [[10_Zero_Phase_필터링_및_위상지연_극복_공학\|Zero-Phase 필터]] |
+| **🎨 graphics** | 그래픽스 시각화 사전 | 비차단(Non-blocking) 고속 렌더링, 표준 테마, GUI 커서 컨트롤 | [[50_Matplotlib_시각화_무중단_개발_표준\|시각화 무중단 표준]] |
+| **📐 models** | 공학 수식 모델 사전 | Pacejka MF, 2-DoF 평면 자전거 모델 순수 지배 수식 SSOT | [[12_차량_시스템_제동성능과_마찰계수_상관관계\|Pacejka 수식]] |
+| **📊 statistics** | 측정불확도 사전 | ISO GUM 측정불확도 자동 평가 엔진, 자유도 및 파레토 분석 | [[10_측정불확도_완벽_이론_및_수학적_유도_가이드\|측정불확도 이론]] |
+| **🛠️ utils / logger** | 로거 및 유틸 사전 | 싱글톤 멀티 스트림 로거(`LOGGER`), 깜빡임 없는 프로그레스 바 | [[20_엔터프라이즈_계층형_로깅_및_무중단_시각화_패턴\|계층형 로깅]] |
+| **🛰️ gps** | GPS 측지 좌표 사전 | WGS84 지구 타원체 평면 직각 데카르트(XY, m) 정밀 투영 엔진 | [[20_VBOX_계측_데이터_규격_및_GPS좌표계\|VBOX GPS 규격]] |
+| **🗄️ database** | 사내 DB 연동 사전 | 사내 PLM/DW 연동, 의뢰번호 기반 타이어 스펙 자동 병합 | [[10_회사_DB_사용_매뉴얼\|회사 DB 매뉴얼]] |
+| **🤖 ai** | 인공지능 최적화 사전 | 베이지안/그리드 목적함수 최소화(`fit_minimize`), 신경망 피팅 | [[32_서포트_벡터_머신_및_회귀(SVM_SVR)_원리와_하이퍼파라미터_가이드\|SVR 가이드]] | 인공지능 최적화 사전]]                | 베이지안/그리드 목적함수 최소화(`fit_minimize`), 신경망 피팅      | [[32_서포트_벡터_머신_및_회귀(SVM_SVR)_원리와_하이퍼파라미터_가이드 \| SVR 가이드]]                                                                                                       |                              |                                      |                                             |            |
 ---
 
 ## 🏎️ 3. vehicle_test 실차 시험 & 동역학 (acc_brk / circuit) 도메인
