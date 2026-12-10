@@ -1,3 +1,7 @@
 [
-  "obsidian-git"
+  "obsidian-git",
+  "dataview",
+  "obsidian-meta-bind-plugin",
+  "templater-obsidian",
+  "quickadd"
 ]
