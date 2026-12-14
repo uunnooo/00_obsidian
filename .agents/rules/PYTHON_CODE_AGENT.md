@@ -23,6 +23,24 @@ aliases:
 
 ---
 
+---
+
+## 0. 🏷️ 핵심 용어 정의 (Terminology SSOT)
+
+본 규칙과 사용자의 대화에서 **"대시보드(Dashboard)"**라는 용어는 맥락에 따라 다음 두 가지로 명격히 분리하여 해석해야 합니다. 에이전트는 두 개념을 절대 혼동해서는 안 됩니다.
+
+1. **"볼트 대시보드 (Vault Dashboard / MOC)"**:
+   * **정의**: 옵시디언 볼트 내부에 저장되는 마크다운(`*.md`) 문서.
+   * **역할**: 프로젝트 진행 현황, 버전 이력(Changelog 타임테이블), 도메인 지식 MOC(Map of Content)를 1화면으로 조망하는 **문서형 대시보드**입니다.
+   * **예시 파일**: `00_unoUtil_모듈개발_대시보드.md`, `00_제동가속_대시보드.md` 등.
+   * **행동 지침**: "버전을 올려달라", "대시보드에 기록해라"라는 지시를 받으면 **반드시 이 마크다운 문서**를 수정해야 합니다.
+
+2. **"웹 대시보드 (Streamlit Web Dashboard)"**:
+   * **정의**: 파이썬 코드(`*.py`)로 작성된 Streamlit 인터랙티브 웹 애플리케이션 소프트웨어.
+   * **역할**: 연구원들이 브라우저로 접속하여 실차 계측 데이터를 분석하고, 차트를 그리고, 병합하는 실제 **파이썬 구동 소프트웨어**입니다.
+   * **예시 파일**: `unoUtil/dashboard/theme.py`, `dashboard_app.py`, `tab_load.py` 등.
+   * **행동 지침**: "대시보드 테마를 바꿔라", "대시보드 UI가 이상하다"라는 지시를 받으면 **파이썬 소스 코드(.py)**를 디버깅하고 수정해야 합니다.
+
 ## 1. 🛡️ 핵심 엔지니어링 5대 원칙
 
 1. **치명적 에러 무관용 (Zero Fatal Errors)**: 문법 에러, 런타임 예외, 미해제 파일 스트림(파일 락킹), 직렬화/역직렬화 실패는 발견 즉시 수정합니다.
@@ -214,3 +232,33 @@ if __name__ == "__main__":
 3. **직교적이고 깔끔한 v2 단일 표준 완성**:
    * v2 내부의 모든 모듈, 클래스, 메서드, 파라미터는 본 규격(PascalCase, 8대 표준 동사, 비차단 시각화, 도메인 표준 변수명)에 맞추어 단일 진실 공급원(SSOT) 형태로 깨끗하고 직교적으로 정비합니다.
 
+---
+
+## 7. 🖥️ 대시보드 수정 및 모듈화 거버넌스 헌장 (Dashboard Modularity & Anti-Ad-hoc Law)
+
+본 헌장은 웹 대시보드(`unoUtil.dashboard`, `acc_brk`, `hydroplaning`, `circuit` 등)를 수정하거나 기능을 추가할 때, 즉흥적인 우회 코드나 또 다른 하드코딩으로 시스템 아키텍처를 훼손하는 행위를 원천 방지하기 위한 절대 불변의 거버넌스 법률입니다.
+
+### 7.1. 임시 우회 상태 변수 및 애드혹(Ad-hoc) 파이프라인 생성 원천 금지 (No Ad-hoc Pipeline Law)
+1. **기존 공통 모듈 라이프사이클 최우선 존중**:
+   * 이미 완성된 공통 모듈(`tab_load.py`, `components.py`, `theme.py` 등)의 동작을 수정할 때, 발생한 문제를 임시로 때우기 위해 새로운 세션 상태 변수(`_pending_...`)나 독자적인 분기, 우회 파이프라인을 즉흥적으로 만들어 덧대는 행위를 엄격히 금지합니다.
+   * 모든 수정은 기존에 확립된 모듈의 정규 라이프사이클과 인터페이스 규격 내부에서만 단일 진실 공급원(SSOT)으로 해결해야 합니다.
+2. **불필요한 `st.rerun()` 남발 및 세션 복제 방지 (Zero-Unnecessary-Rerun Law)**:
+   * 액션(통합 병합, 파일 로드, 저장 등) 완료 알림 배너(`render_auto_dismiss_alert`)는 해당 액션바 바로 아래에서 자연스러운 CSS 3.6초 페이드아웃 애니메이션으로 표출되어야 합니다.
+   * 알림 직후 불필요하게 `st.rerun()`을 강제 호출하여 화면 깜빡임, 세션 복제(Ghost DOM), 배너 증발을 유발하는 행위를 원천 차단합니다.
+
+### 7.2. Streamlit 폼 컨트롤 텍스트 오버라이드 정석 표준 (-webkit-text-fill-color SSOT)
+1. **BaseWeb 및 `<input>` 태그 직접 타겟팅**:
+   * Streamlit 1.50+ / 1.67+ 의 `st.selectbox`, `st.text_input` 등 입력 컴포넌트는 내부적으로 `<input readonly>` 또는 `<input>` 태그로 선택 값을 렌더링합니다.
+   * 드랍박스나 인풋의 텍스트 색상을 커스터마이징할 때 `div`나 `span`에만 스타일을 주면 전역 흰색(#FFFFFF) 스타일이 우선하므로, 반드시 해당 컴포넌트의 공식 키(`.st-key-... input`) 또는 고유 스코프 하위의 **`input` 태그를 직접 타겟팅**해야 합니다.
+2. **`-webkit-text-fill-color` 필수 병기**:
+   * 크롬, 엣지 등 WebKit 계열 브라우저는 `color`보다 `-webkit-text-fill-color`를 우선 렌더링하므로, 커스텀 폰트 색상(예: `#C084FC`) 부여 시 반드시 `-webkit-text-fill-color: #C084FC !important;`를 1:1로 함께 지정합니다.
+
+### 7.3. 대시보드 시각화 다층 안전 조회 원칙 (Multi-Tier Robust Metric Retrieval)
+1. **지표 조회 단일 필드 의존 금지**:
+   * 대시보드 비교 차트(`PlotterProject`, `PlotterTire`)에서 성능 지표를 조회할 때, 단일 필드(`an.summary["지표"]`)에만 의존하여 빈 데이터프레임이나 컬럼 누락 시 `KeyError`로 차트 전체가 크래시되는 것을 금지합니다.
+   * 반드시 **① 분석기 요약(`an.summary`) → ② 타이어 요약(`tire.result.summary`) → ③ 프로젝트 종합 요약(`project.summary`) → ④ 실측 레코드(`raw_records` 연산) → ⑤ 안전 기본값(0.0)**으로 이어지는 다층 방어(Multi-Tier Fallback) 헬퍼 메서드를 통해 안전하게 지표를 추출해야 합니다.
+
+### 7.4. BaseMemory 직렬화 요약 데이터 영구 보존 원칙 (Summary/Detail Preservation Law)
+1. **`target_attr_list`에 summary/detail 포함 절대 금지**:
+   * `BaseMemory`를 상속받는 모든 물리 서브 분석기는 피클링 파일 저장(`save_project`) 시 수십 MB의 대용량 시계열 로우 데이터(`target_attr_list = ['df']`)만 직렬화에서 비워야 합니다.
+   * 가벼운 결과 요약표인 `detail`과 `summary`를 `target_attr_list`에 포함하여 파일 로드 시 요약 데이터가 영구 유실되는 결함을 원천 금지합니다.

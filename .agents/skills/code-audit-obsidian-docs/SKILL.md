@@ -31,6 +31,11 @@ flowchart TD
   - `plt.show()` 등의 프로세스 블로킹 코드 존재 여부
   - `save` 인자의 다형성 지원 유무
   - Type Hinting 적용도
+  - **대시보드 모듈화 및 무-하드코딩 거버넌스 준수 여부 (제7조)**:
+    * 임시 우회 상태 변수(`_pending_...`) 및 불필요한 `st.rerun()` 남발(Ghost DOM, 세션 복제) 존재 여부
+    * Streamlit 폼 컨트롤(`<input>`)에 대한 `-webkit-text-fill-color` 누락 및 전역 흰색 덮어쓰기 간섭 여부
+    * 대시보드 시각화 지표 조회 시 `Multi-Tier Fallback` 안전 조회 로직 적용 여부 (KeyError 원천 방어)
+    * `BaseMemory` 상속 클래스의 `target_attr_list`에 `summary`/`detail` 오염 포함 여부 (직렬화 데이터 유실 방어)
 
 ### ② 단계 2: 점검 레포트 작성 및 사용자 승인 (Report-First)
 * 치명적인 에러(문법 에러, 스트림 누수 등)는 즉시 수정하되, 구조적 개선 사항이나 리팩토링 요소는 **[점검 레포트]** 양식으로 요약하여 사용자에게 보고하고 승인을 득한 후 집행합니다.
