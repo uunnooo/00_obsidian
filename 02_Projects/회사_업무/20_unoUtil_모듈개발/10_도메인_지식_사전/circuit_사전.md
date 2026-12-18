@@ -82,6 +82,10 @@ aliases:
    $$T_{\text{total}} = T_{a_y} + T_{\text{yaw}}$$
    $$P_{a_y} = \frac{T_{a_y}}{T_{\text{total}}} \times 100\%, \quad P_{\text{yaw}} = \frac{T_{\text{yaw}}}{T_{\text{total}}} \times 100\%$$
    - 영점 교차 지연(Zero-Crossing)과 1차 미분 피크 지연(Derivative Peak) 각각에 대해 전체 지연 샘플 분포 및 가우시안 KDE 피크값을 도출하여, 타이어의 초기 반응성(Turn-In Response)과 요/횡거동 위상 조화성을 입체적으로 정량화.
+6. **주파수 도메인 조향 전달함수 고해상도 CSD 및 Savitzky-Golay 모델 (`calc_steering_delay_bode`)**:
+   - 순수 코너 선회 구간($T=2.5\text{ s}$)에 대해 75% 오버랩 슬라이딩 윈도우 및 고밀도 제로 패딩($N_{\text{FFT}}=4096$)을 적용하여 Welch 상호 파워 스펙트럼 밀도(CSD) 기반 전달함수 $H(f)$ 산출:
+   $$H_{\text{yaw}}(f) = \frac{P_{\text{swa, yaw}}(f)}{P_{\text{swa, swa}}(f)}, \quad H_{a_y}(f) = \frac{P_{\text{swa, } a_y}(f)}{P_{\text{swa, swa}}(f)}$$
+   - 3차 Savitzky-Golay 다항 필터로 국소 피크 깎임과 위상 왜곡 없이 고주파 산란 노이즈만 제거하며, 스펙트럼 코히어런스($\gamma^2 \ge 0.50$) 및 시간역합성 분산 설명력($\text{VAF} \ge 65\%$, $r \ge 0.80$)을 통해 실차 계측 데이터와의 적합도를 수학적으로 검증.
 
 ---
 
